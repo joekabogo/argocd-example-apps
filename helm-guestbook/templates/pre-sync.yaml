@@ -1,7 +1,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: pre-sync
+  name: pre-syncer
   annotations:
     argocd.argoproj.io/hook: PreSync
     argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
@@ -17,3 +17,33 @@ spec:
             - -c
             - "echo 'running job';sleep 10; echo 'Done!'"
       restartPolicy: Never
+      
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cm
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+data:
+  test: test data
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: test-reader
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  template:
+    spec:
+      containers:
+        - name: test-reader
+          image: busybox
+          envFrom:
+            - configMapRef:
+                name: cm
+          command:
+            - sh
+            - -c
+            - "echo value is $(test)"
