@@ -2,9 +2,6 @@ apiVersion: batch/v1
 kind: Job
 metadata:
   name: pre-syncer
-  annotations:
-    argocd.argoproj.io/hook: PreSync
-    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
 spec:
   backoffLimit: 2
   template:
@@ -47,3 +44,4 @@ spec:
             - sh
             - -c
             - "echo value is $(test)"
+      restartPolicy: Never
